@@ -277,7 +277,7 @@
     .dialog p { margin: 0; color: #c4d2c5; font-size: 13px; line-height: 1.75; }
     .dialog .intro-note { margin-top: 19px; color: var(--mint); font-size: 12px; font-weight: 750; }
     .progress-track { height: 4px; margin-top: 14px; overflow: hidden; border-radius: 99px; background: #ffffff18; }
-    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--mint); animation: intro-progress 2s linear forwards; }
+    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--mint); animation: intro-progress 7s linear forwards; }
     @keyframes intro-progress { to { width: 100%; } }
     .result-icon { font-size: 38px; }
     #resultTitle { margin-top: 8px; }
@@ -397,7 +397,7 @@
       <span class="sdg-badge"><i></i> 지속가능발전목표 7번</span>
       <h2 id="introTitle">모두를 위한 깨끗한 에너지</h2>
       <p>이 게임은 SDGs 7번째 목표인 <strong>에너지의 친환경적 생산과 소비</strong>를 다룹니다.<br>바람골 마을의 자연과 주민을 생각하며, 깨끗하고 안정적인 전기를 만들어 보세요.</p>
-      <p class="intro-note">2초 뒤 에너지 계획이 시작됩니다</p>
+      <p class="intro-note">7초 뒤 에너지 계획이 시작됩니다</p>
       <div class="progress-track" aria-hidden="true"><div class="progress-bar"></div></div>
     </div>
   </div>
@@ -989,7 +989,7 @@
       started = true;
       introEl.classList.add("hidden");
       setFeedback("마을에 필요한 전력과 주민들의 부탁을 함께 확인하세요.", "");
-    }, 2000);
+    }, 7000);
   </script>
 </body>
 </html>
