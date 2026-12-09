@@ -23,6 +23,9 @@ main{max-width:1100px;margin:auto;padding:18px 24px 64px}
 .energy .art:before{content:"🌬️　💧";position:absolute;top:24px;left:0;width:100%;font-size:38px;opacity:.95}
 .energy .art span,.phoenix .art span{position:relative;filter:drop-shadow(0 8px 12px #0008)}
 .energy .play{background:#9de2b1;color:#153322}
+.road .art{background:linear-gradient(180deg,#17364c,#14212e 65%,#263b3b)}
+.road .art:before{content:"";position:absolute;width:100px;height:220px;bottom:-115px;background:repeating-linear-gradient(180deg,#e8e9df 0 24px,transparent 24px 46px);transform:perspective(100px) rotateX(18deg);opacity:.8}
+.road .art span{position:relative;filter:drop-shadow(0 8px 12px #0008)}
 .phoenix .art{background:radial-gradient(circle at 50% 80%,#a64c22,#3c1820 55%,#171426)}
 .info{padding:20px;display:flex;flex:1;flex-direction:column}
 .kicker{font-size:11px;letter-spacing:.16em;color:#88d9ff;font-weight:800}
@@ -54,6 +57,15 @@ footer{max-width:1100px;margin:auto;padding:0 24px 35px;color:#7f91a7;font-size:
         <div class="kicker">SDG 7 · CLEAN ENERGY</div>
         <h2>에너지 마을 설계소</h2>
         <p>3D 마을에 풍력·태양광·수력 발전소를 세우고, 주민의 부탁과 전력 목표를 함께 해결해 봐.</p>
+        <a class="play" href="./energy/index.html">게임 시작하기 →</a>
+      </div>
+    </article>
+    <article class="card road">
+      <div class="art"><span>🚗</span></div>
+      <div class="info">
+        <div class="kicker">3D EXPLORATION</div>
+        <h2>3D 도로 탐험</h2>
+        <p>가로등이 늘어선 도로와 집 안을 돌아다니며 숨겨진 상호작용을 찾아봐.</p>
         <a class="play" href="./game/index.html">게임 시작하기 →</a>
       </div>
     </article>

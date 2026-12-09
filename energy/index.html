@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>에너지 마을 설계소</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #edf5e9;
+      --muted: #a7b9aa;
+      --panel: #15251f;
+      --panel-light: #20362d;
+      --line: #ffffff19;
+      --mint: #9de2b1;
+      --sun: #f5ce75;
+      --red: #ff9a86;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, #527a58 0, transparent 48%),
+        #101b17;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid #b5efbf45;
+      border-radius: 15px;
+      background: #b5efbf16;
+      font-size: 24px;
+    }
+    .brand h1 { margin: 0; font-size: clamp(18px, 3vw, 25px); letter-spacing: -.04em; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .home-link { color: #d3e2d4; text-decoration: none; font-size: 13px; }
+    .home-link:hover { color: white; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(310px, .85fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #1a2c24, #14221d);
+      box-shadow: 0 18px 55px #00000026;
+    }
+
+    .scene-card { display: flex; flex-direction: column; }
+    .scene-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 20px 12px;
+    }
+    .scene-heading h2 { margin: 0; font-size: 15px; }
+    .scene-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .stage-pill {
+      flex: none;
+      padding: 7px 10px;
+      border: 1px solid #ffffff20;
+      border-radius: 99px;
+      color: #dcebd9;
+      font-size: 11px;
+    }
+
+    #world {
+      position: relative;
+      min-height: 430px;
+      height: min(68vh, 680px);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 50%, #759e6966 0, transparent 55%),
+        linear-gradient(180deg, #243e33 0%, #192d25 75%, #17271f 100%);
+    }
+    #map { display: block; width: 100%; height: 100%; cursor: crosshair; }
+    .map-hint {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      left: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #e0efde;
+      font-size: 11px;
+      text-shadow: 0 2px 6px #000;
+      pointer-events: none;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; }
+    .legend span { white-space: nowrap; }
+    .legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      border-radius: 3px;
+    }
+    .scene-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .control-card { padding: 18px; }
+    .round-title { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--mint);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .round-title h2 { margin: 0; font-size: 21px; letter-spacing: -.04em; }
+    #roundStory { margin: 8px 0 15px; color: #bdcdbf; font-size: 12px; line-height: 1.55; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #ffffff07;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 10px; }
+    .metric strong { display: block; margin-top: 4px; font-size: 17px; }
+    .metric small { color: var(--muted); font-size: 10px; }
+    .metric.power strong { color: var(--sun); }
+    .metric.budget strong { color: var(--mint); }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 9px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .section-heading span:last-child { color: var(--muted); font-size: 10px; font-weight: 500; }
+    .requests { display: grid; gap: 6px; }
+    .request {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #ffffff05;
+      color: #d4dfd3;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .request .check { color: var(--mint); font-weight: 900; }
+    .request.pending .check { color: #78897c; }
+    .request > span:last-child { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
+
+    .plant-list { display: grid; gap: 7px; }
+    .plant {
+      display: grid;
+      grid-template-columns: 35px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #ffffff07;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .plant:hover { transform: translateY(-1px); border-color: #b5efbf55; background: #ffffff0d; }
+    .plant.selected { border-color: var(--mint); background: #9de2b11b; box-shadow: 0 0 0 1px #9de2b133; }
+    .plant-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: #ffffff0c; font-size: 19px; }
+    .plant-info strong { display: block; font-size: 12px; }
+    .plant-info small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .plant-numbers { text-align: right; white-space: nowrap; }
+    .plant-numbers strong { display: block; color: var(--sun); font-size: 12px; }
+    .plant-numbers small { color: var(--muted); font-size: 10px; }
+    .plant.remove .plant-icon { color: var(--red); }
+
+    .selected-hint {
+      min-height: 32px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--mint);
+      color: #153322;
+      font-weight: 850;
+      cursor: pointer;
+      transition: filter .15s, transform .15s;
+    }
+    .submit:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .submit:focus-visible, .plant:focus-visible, .home-link:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    #feedback { min-height: 20px; margin: 8px 1px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    #feedback.error { color: var(--red); }
+    #feedback.success { color: var(--mint); }
+
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #0b1511d9;
+      backdrop-filter: blur(8px);
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    #intro { transition: none; }
+    .overlay.hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+    .dialog {
+      width: min(500px, 100%);
+      padding: 30px;
+      border: 1px solid #d6f1d633;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #223b30, #14251e);
+      box-shadow: 0 24px 100px #0008;
+      text-align: center;
+    }
+    .sdg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 99px;
+      background: #f5ce7520;
+      color: #f5d686;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sdg-badge i { width: 9px; height: 9px; border-radius: 50%; background: #f5ce75; }
+    .dialog h2 { margin: 16px 0 8px; font-size: clamp(25px, 5vw, 35px); letter-spacing: -.05em; }
+    .dialog p { margin: 0; color: #c4d2c5; font-size: 13px; line-height: 1.75; }
+    .dialog .intro-note { margin-top: 19px; color: var(--mint); font-size: 12px; font-weight: 750; }
+    .progress-track { height: 4px; margin-top: 14px; overflow: hidden; border-radius: 99px; background: #ffffff18; }
+    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--mint); animation: intro-progress 2s linear forwards; }
+    @keyframes intro-progress { to { width: 100%; } }
+    .result-icon { font-size: 38px; }
+    #resultTitle { margin-top: 8px; }
+    #resultText { margin-bottom: 20px; }
+    #resultButton { width: 100%; margin-top: 4px; }
+
+    @media (max-width: 850px) {
+      .page { padding: 14px; }
+      .layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; }
+      .control-card { padding: 14px; }
+      #world { min-height: 390px; height: 62vh; }
+    }
+    @media (max-width: 680px) {
+      .page { padding: 12px; }
+      .topbar { margin-bottom: 12px; }
+      .layout { grid-template-columns: 1fr; gap: 12px; }
+      #world { min-height: 300px; height: 43vh; }
+      .control-card { padding: 16px; }
+      .map-hint { font-size: 10px; }
+    }
+    @media (max-width: 420px) {
+      .brand p { max-width: 210px; font-size: 10px; }
+      .home-link { font-size: 11px; }
+      .legend { gap: 6px; }
+      .map-hint { left: 9px; right: 9px; }
+      .scene-foot { padding: 10px 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+        <div>
+          <h1>에너지 마을 설계소</h1>
+          <p>우리 마을에 꼭 맞는 친환경 발전 계획을 세워 보세요.</p>
+        </div>
+      </div>
+      <a class="home-link" href="../">← 홈으로</a>
+    </header>
+
+    <main class="layout">
+      <section class="card scene-card" aria-label="마을 에너지 지도">
+        <div class="scene-heading">
+          <div>
+            <h2>바람골 마을 · 조감도</h2>
+            <p>언덕과 강이 입체로 보이는 3D 에너지 지도</p>
+          </div>
+          <span class="stage-pill" id="stagePill">1 / 4 단계</span>
+        </div>
+        <div id="world">
+          <canvas id="map" aria-label="3D 마을 지도에서 발전소를 지을 지형 선택"></canvas>
+          <div class="map-hint">
+            <span>시설 선택 후 빛나는 타일을 눌러 건설하세요</span>
+            <span class="legend" aria-hidden="true">
+              <span><i style="background:#789b62"></i>들판</span>
+              <span><i style="background:#82905c"></i>언덕</span>
+              <span><i style="background:#4b98a1"></i>강</span>
+              <span><i style="background:#79e0dc"></i>🌬️ 강풍</span>
+            </span>
+          </div>
+        </div>
+        <div class="scene-foot">🌬️ 바람 표식이 있는 강풍 지대에 풍력 발전기를 지으면 발전량이 4 더 늘어요. 빛나는 테두리는 현재 선택한 시설을 지을 수 있는 땅입니다.</div>
+      </section>
+
+      <aside class="card control-card" aria-label="에너지 계획">
+        <div class="round-title">
+          <div>
+            <p class="eyebrow" id="roundEyebrow">새로운 시작</p>
+            <h2 id="roundName">바람골의 첫 전력</h2>
+          </div>
+        </div>
+        <p id="roundStory"></p>
+
+        <div class="metrics" aria-live="polite">
+          <div class="metric power"><span>현재 발전량</span><strong id="powerValue">0</strong><small>전력 단위</small></div>
+          <div class="metric"><span>마을 목표</span><strong id="goalValue">20</strong><small>전력 단위</small></div>
+          <div class="metric budget"><span>남은 예산</span><strong id="budgetValue">8</strong><small>예산 칩</small></div>
+        </div>
+
+        <div class="section-heading"><span>주민들의 부탁</span><span id="requestSummary"></span></div>
+        <div class="requests" id="requests"></div>
+
+        <div class="section-heading"><span>발전 시설 고르기</span><span>시설을 선택하고 지도 클릭</span></div>
+        <div class="plant-list" role="group" aria-label="발전 시설 선택">
+          <button class="plant selected" type="button" data-plant="wind" aria-pressed="true">
+            <span class="plant-icon" aria-hidden="true">🌬️</span>
+            <span class="plant-info"><strong>풍력 발전기</strong><small>빛나는 언덕·들판에 배치</small></span>
+            <span class="plant-numbers"><strong>최대 14</strong><small>비용 3</small></span>
+          </button>
+          <button class="plant" type="button" data-plant="solar" aria-pressed="false">
+            <span class="plant-icon" aria-hidden="true">☀️</span>
+            <span class="plant-info"><strong>태양광 발전소</strong><small>언덕·들판 / 조용하고 깨끗</small></span>
+            <span class="plant-numbers"><strong>최대 6</strong><small>비용 2</small></span>
+          </button>
+          <button class="plant" type="button" data-plant="hydro" aria-pressed="false">
+            <span class="plant-icon" aria-hidden="true">💧</span>
+            <span class="plant-info"><strong>소수력 발전소</strong><small>빛나는 강 타일에 배치</small></span>
+            <span class="plant-numbers"><strong>12</strong><small>비용 4</small></span>
+          </button>
+          <button class="plant remove" type="button" data-plant="remove" aria-pressed="false">
+            <span class="plant-icon" aria-hidden="true">⌫</span>
+            <span class="plant-info"><strong>시설 철거</strong><small>다시 계획하고 싶을 때</small></span>
+            <span class="plant-numbers"><strong>환불</strong><small>비용 전액</small></span>
+          </button>
+        </div>
+        <div class="selected-hint" id="selectedHint" aria-live="polite">풍력 발전기: 언덕에서 10, 들판에서 7을 생산합니다.</div>
+        <button class="submit" id="submitPlan" type="button">전력 계획 제출</button>
+        <p id="feedback" aria-live="polite">마을에 필요한 전력과 주민들의 부탁을 함께 확인하세요.</p>
+      </aside>
+    </main>
+  </div>
+
+  <div class="overlay" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="dialog">
+      <span class="sdg-badge"><i></i> 지속가능발전목표 7번</span>
+      <h2 id="introTitle">모두를 위한 깨끗한 에너지</h2>
+      <p>이 게임은 SDGs 7번째 목표인 <strong>에너지의 친환경적 생산과 소비</strong>를 다룹니다.<br>바람골 마을의 자연과 주민을 생각하며, 깨끗하고 안정적인 전기를 만들어 보세요.</p>
+      <p class="intro-note">2초 뒤 에너지 계획이 시작됩니다</p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-bar"></div></div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="dialog">
+      <div class="result-icon" id="resultIcon" aria-hidden="true">🌱</div>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <button class="submit" id="resultButton" type="button"></button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+    const stages = [
+      {
+        name: "바람골의 첫 전력",
+        story: "작은 산골 마을에 새 집들이 들어왔어요. 필요한 전력은 많지 않지만, 강과 집 주변의 평화로운 환경을 지켜 달라고 합니다.",
+        goal: 20,
+        budget: 8,
+        map: ["..^....", "..~....", ".H..~..", "....^..", "F......", "..^...."],
+        strongWind: [[2, 0], [4, 3], [2, 5]],
+        requests: [
+          { type: "windMax", value: 1, text: "집 주변 소음을 줄여 주세요 (풍력 최대 1기)" },
+          { type: "hydroMax", value: 1, text: "강의 흐름을 지켜 주세요 (수력 최대 1기)" }
+        ]
+      },
+      {
+        name: "햇살 들판의 약속",
+        story: "마을에 학교와 작은 시장이 생겨 전기가 더 필요해졌어요. 주민들은 강 생태계를 보호하면서도 조용한 발전을 원합니다.",
+        goal: 32,
+        budget: 11,
+        map: ["^...^..", ".~..~..", ".H.....", "...^...", "..~..F.", "^......"],
+        strongWind: [[0, 0], [4, 0], [3, 3], [0, 5]],
+        requests: [
+          { type: "windMax", value: 2, text: "학교 주변 소음을 줄여 주세요 (풍력 최대 2기)" },
+          { type: "hydroMax", value: 1, text: "강 생태계를 보호해 주세요 (수력 최대 1기)" }
+        ]
+      },
+      {
+        name: "강과 숲을 지키는 밤",
+        story: "진료소와 야간 돌봄 센터가 문을 열어 밤에도 안정적인 전력이 필요해요. 주민들은 숲과 강을 아끼고 태양광을 늘려 달라고 해요.",
+        goal: 40,
+        budget: 14,
+        map: ["^....^.", ".~..~..", "..H....", "....^..", ".~....F", "^......"],
+        strongWind: [[0, 0], [5, 0], [4, 3], [0, 5]],
+        requests: [
+          { type: "windMax", value: 1, text: "고요한 밤을 지켜 주세요 (풍력 최대 1기)" },
+          { type: "hydroMax", value: 1, text: "강의 서식지를 지켜 주세요 (수력 최대 1기)" },
+          { type: "solarMin", value: 3, text: "햇빛을 적극 활용해 주세요 (태양광 최소 3기)" }
+        ]
+      },
+      {
+        name: "모두의 에너지 전환",
+        story: "바람골 전체가 성장했어요. 더 많은 전기를 만들면서도 강을 보호하고, 태양광을 넉넉히 설치해 모두가 함께하는 전환을 완성하세요.",
+        goal: 55,
+        budget: 19,
+        map: ["^...^..", ".~...~.", "..H....", "...^...", "..~..F.", "^......"],
+        strongWind: [[0, 0], [4, 0], [3, 3], [0, 5]],
+        requests: [
+          { type: "windMax", value: 2, text: "주거지의 소음을 줄여 주세요 (풍력 최대 2기)" },
+          { type: "hydroMax", value: 1, text: "강의 생태계를 먼저 생각해 주세요 (수력 최대 1기)" },
+          { type: "solarMin", value: 4, text: "태양의 힘을 넉넉히 사용해 주세요 (태양광 최소 4기)" }
+        ]
+      }
+    ];
+
+    const plantInfo = {
+      wind: { name: "풍력 발전기", cost: 3 },
+      solar: { name: "태양광 발전소", cost: 2 },
+      hydro: { name: "소수력 발전소", cost: 4 }
+    };
+    const terrainInfo = {
+      ".": { name: "들판", color: "#789b62" },
+      "^": { name: "언덕", color: "#82905c" },
+      "~": { name: "강", color: "#4b98a1" },
+      H: { name: "집", color: "#9d7657" },
+      F: { name: "숲", color: "#496f4d" }
+    };
+    const columns = 7;
+    const rows = 6;
+    const canvas = document.getElementById("map");
+    const world = document.getElementById("world");
+    const requestsEl = document.getElementById("requests");
+    const feedbackEl = document.getElementById("feedback");
+    const introEl = document.getElementById("intro");
+    const resultOverlay = document.getElementById("resultOverlay");
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#263d32");
+    scene.fog = new THREE.Fog("#263d32", 28, 55);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(8, 10, 12);
+    camera.lookAt(0, 0.25, 0);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    scene.add(new THREE.HemisphereLight(0xe4f4e5, 0x53624b, 2.2));
+    const sunlight = new THREE.DirectionalLight(0xfff0cc, 3);
+    sunlight.position.set(-8, 16, 10);
+    sunlight.castShadow = true;
+    sunlight.shadow.mapSize.set(1024, 1024);
+    scene.add(sunlight);
+
+    const terrainGroup = new THREE.Group();
+    const buildingGroup = new THREE.Group();
+    scene.add(terrainGroup, buildingGroup);
+    const tileHitMeshes = [];
+    const turbineHubs = [];
+    const windMarkers = [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const baseGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 34),
+      new THREE.MeshStandardMaterial({ color: 0x456442, roughness: 1 })
+    );
+    baseGround.rotation.x = -Math.PI / 2;
+    baseGround.position.y = -0.31;
+    baseGround.receiveShadow = true;
+    scene.add(baseGround);
+
+    const materials = {
+      plain: new THREE.MeshStandardMaterial({ color: 0x789b62, roughness: 0.92 }),
+      hill: new THREE.MeshStandardMaterial({ color: 0x87945d, roughness: 1 }),
+      water: new THREE.MeshStandardMaterial({ color: 0x388b9b, roughness: 0.32, metalness: 0.08 }),
+      forest: new THREE.MeshStandardMaterial({ color: 0x456c4b, roughness: 1 }),
+      house: new THREE.MeshStandardMaterial({ color: 0xe7d2a2, roughness: 0.9 }),
+      roof: new THREE.MeshStandardMaterial({ color: 0xa95d46, roughness: 0.8 }),
+      wood: new THREE.MeshStandardMaterial({ color: 0x705238, roughness: 0.9 }),
+      wind: new THREE.MeshStandardMaterial({ color: 0xf0f0d7, roughness: 0.45, metalness: 0.15 }),
+      gust: new THREE.MeshBasicMaterial({ color: 0x79e0dc, transparent: true, opacity: 0.92 }),
+      solar: new THREE.MeshStandardMaterial({ color: 0x287a92, roughness: 0.3, metalness: 0.25 }),
+      hydro: new THREE.MeshStandardMaterial({ color: 0xd1d4bb, roughness: 0.82 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0x53645a, roughness: 0.5, metalness: 0.5 })
+    };
+
+    let stageIndex = 0;
+    let selectedPlant = "wind";
+    let built = new Map();
+    let hoveredCell = null;
+    let started = false;
+    let resultAction = "";
+
+    function resizeRenderer() {
+      const bounds = world.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      renderer.setSize(bounds.width, bounds.height, false);
+      camera.aspect = bounds.width / bounds.height;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+    }
+
+    function currentStage() {
+      return stages[stageIndex];
+    }
+
+    function tileAt(c, r) {
+      return currentStage().map[r][c];
+    }
+
+    function isStrongWind(c, r) {
+      return currentStage().strongWind.some(([windC, windR]) => windC === c && windR === r);
+    }
+
+    function plantOutput(type, terrain, c, r) {
+      if (type === "wind") {
+        const base = terrain === "^" ? 10 : terrain === "." ? 7 : 0;
+        return base ? base + (isStrongWind(c, r) ? 4 : 0) : 0;
+      }
+      if (type === "solar") return terrain === "." ? 6 : terrain === "^" ? 4 : 0;
+      if (type === "hydro") return terrain === "~" ? 12 : 0;
+      return 0;
+    }
+
+    function cellId(c, r) {
+      return c + "-" + r;
+    }
+
+    function getTotals() {
+      let power = 0;
+      let cost = 0;
+      let wind = 0;
+      let solar = 0;
+      let hydro = 0;
+      for (const [id, type] of built) {
+        const [c, r] = id.split("-").map(Number);
+        power += plantOutput(type, tileAt(c, r), c, r);
+        cost += plantInfo[type].cost;
+        if (type === "wind") wind++;
+        if (type === "solar") solar++;
+        if (type === "hydro") hydro++;
+      }
+      return { power, cost, wind, solar, hydro };
+    }
+
+    function requestMet(request, totals) {
+      if (request.type === "windMax") return totals.wind <= request.value;
+      if (request.type === "hydroMax") return totals.hydro <= request.value;
+      if (request.type === "solarMin") return totals.solar >= request.value;
+      return false;
+    }
+
+    function renderRequests(totals) {
+      const requests = currentStage().requests;
+      requestsEl.innerHTML = requests.map(request => {
+        const met = requestMet(request, totals);
+        let count = "";
+        if (request.type === "windMax") count = totals.wind + " / " + request.value + "기";
+        if (request.type === "hydroMax") count = totals.hydro + " / " + request.value + "기";
+        if (request.type === "solarMin") count = totals.solar + " / " + request.value + "기";
+        return '<div class="request ' + (met ? "" : "pending") + '"><span class="check">' + (met ? "✓" : "○") + '</span><span>' + request.text + '</span><span>' + count + '</span></div>';
+      }).join("");
+      const metCount = requests.filter(request => requestMet(request, totals)).length;
+      document.getElementById("requestSummary").textContent = metCount + " / " + requests.length + " 달성";
+    }
+
+    function renderControls() {
+      const stage = currentStage();
+      const totals = getTotals();
+      document.getElementById("stagePill").textContent = (stageIndex + 1) + " / " + stages.length + " 단계";
+      document.getElementById("roundEyebrow").textContent = "에너지 계획 · " + (stageIndex + 1) + "단계";
+      document.getElementById("roundName").textContent = stage.name;
+      document.getElementById("roundStory").textContent = stage.story;
+      document.getElementById("powerValue").textContent = totals.power;
+      document.getElementById("goalValue").textContent = stage.goal;
+      document.getElementById("budgetValue").textContent = stage.budget - totals.cost;
+      renderRequests(totals);
+      document.querySelectorAll(".plant").forEach(button => {
+        const selected = button.dataset.plant === selectedPlant;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+      const hints = {
+        wind: "🌬️ 강풍 지대는 +4! 언덕 10·들판 7, 강풍 언덕은 14를 생산합니다.",
+        solar: "빛나는 테두리의 들판(6)·언덕(4)에 건설할 수 있습니다.",
+        hydro: "파란 테두리의 강 타일을 눌러 수력 발전소(12)를 지으세요.",
+        remove: "철거 모드: 빛나는 테두리의 발전소를 눌러 비용을 돌려받으세요."
+      };
+      document.getElementById("selectedHint").textContent = hints[selectedPlant];
+    }
+
+    function setFeedback(message, kind) {
+      feedbackEl.textContent = message;
+      feedbackEl.className = kind || "";
+    }
+
+    function addMesh(parent, geometry, material, x, y, z, castShadow) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = castShadow !== false;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function addBox(parent, width, height, depth, x, y, z, material) {
+      return addMesh(parent, new THREE.BoxGeometry(width, height, depth), material, x, y, z);
+    }
+
+    function clearGroup(group) {
+      group.traverse(object => {
+        if (object.geometry) {
+          object.geometry.dispose();
+          if (object.userData.ownedMaterial) object.material.dispose();
+        }
+      });
+      group.clear();
+    }
+
+    function addTree(x, z, scale) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+      const trunk = addMesh(tree, new THREE.CylinderGeometry(.07, .1, .55, 7), materials.wood, 0, .28, 0);
+      trunk.castShadow = true;
+      for (let i = 0; i < 2; i++) {
+        const crown = addMesh(tree, new THREE.ConeGeometry(.38 - i * .06, .8, 7), materials.forest, 0, .72 + i * .35, 0);
+        crown.scale.setScalar(scale);
+      }
+      terrainGroup.add(tree);
+    }
+
+    function addWindMarker(x, z) {
+      const marker = new THREE.Group();
+      marker.position.set(x - .38, 1.18, z + .3);
+      const ring = addMesh(marker, new THREE.TorusGeometry(.19, .022, 6, 22), materials.gust, 0, 0, 0, false);
+      ring.rotation.x = Math.PI / 2;
+      for (let streak = 0; streak < 2; streak++) {
+        addBox(marker, .32, .022, .025, -.03, .11 + streak * .09, 0, materials.gust);
+      }
+      const arrow = addMesh(marker, new THREE.ConeGeometry(.06, .12, 7), materials.gust, .19, .155, 0, false);
+      arrow.rotation.z = -Math.PI / 2;
+      terrainGroup.add(marker);
+      windMarkers.push(marker);
+    }
+
+    function buildTerrain() {
+      clearGroup(terrainGroup);
+      tileHitMeshes.length = 0;
+      windMarkers.length = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < columns; c++) {
+          const terrain = tileAt(c, r);
+          const x = (c - (columns - 1) / 2) * 1.48;
+          const z = (r - (rows - 1) / 2) * 1.48;
+          const materialByTerrain = {
+            ".": materials.plain,
+            "^": materials.hill,
+            "~": materials.water,
+            H: materials.house,
+            F: materials.forest
+          };
+          const tileMaterial = new THREE.MeshStandardMaterial({
+            color: materialByTerrain[terrain].color,
+            roughness: terrain === "~" ? .38 : .92,
+            metalness: terrain === "~" ? .08 : 0,
+            emissive: 0x000000
+          });
+          const tile = addMesh(
+            terrainGroup,
+            new THREE.BoxGeometry(1.4, .22, 1.4),
+            tileMaterial,
+            x,
+            -.11,
+            z,
+            false
+          );
+          tile.userData = { c, r, terrain };
+          tile.userData.ownedMaterial = true;
+          const highlight = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(1.42, .24, 1.42)),
+            new THREE.LineBasicMaterial({ color: 0xb8ff8d, transparent: true, opacity: .95 })
+          );
+          highlight.visible = false;
+          highlight.userData.ownedMaterial = true;
+          tile.add(highlight);
+          tile.userData.highlight = highlight;
+          tileHitMeshes.push(tile);
+
+          if (terrain === "^") {
+            const hill = addMesh(terrainGroup, new THREE.ConeGeometry(.8, .88, 4), materials.hill, x, .42, z);
+            hill.rotation.y = Math.PI / 4;
+          } else if (terrain === "~") {
+            for (let wave = 0; wave < 2; wave++) {
+              const ripple = addMesh(
+                terrainGroup,
+                new THREE.BoxGeometry(.52, .018, .035),
+                materials.solar,
+                x + (wave ? .18 : -.18),
+                .02,
+                z + (wave ? .23 : -.2),
+                false
+              );
+              ripple.material = new THREE.MeshStandardMaterial({
+                color: 0x9fe0d3,
+                roughness: .3,
+                transparent: true,
+                opacity: .7
+              });
+              ripple.userData.ownedMaterial = true;
+            }
+          } else if (terrain === "F") {
+            addTree(x - .22, z, .9);
+            addTree(x + .24, z + .18, .72);
+          } else if (terrain === "H") {
+            addBox(terrainGroup, .72, .58, .66, x, .3, z, materials.house);
+            const roof = addMesh(terrainGroup, new THREE.ConeGeometry(.62, .48, 4), materials.roof, x, .82, z);
+            roof.rotation.y = Math.PI / 4;
+            addBox(terrainGroup, .15, .31, .035, x, .155, z + .35, materials.wood);
+          }
+          if (isStrongWind(c, r)) addWindMarker(x, z);
+        }
+      }
+      updateTileHighlights();
+    }
+
+    function buildWindPlant(x, z, elevation) {
+      const base = addMesh(buildingGroup, new THREE.CylinderGeometry(.17, .2, .14, 12), materials.metal, x, elevation + .07, z);
+      base.castShadow = true;
+      addMesh(buildingGroup, new THREE.CylinderGeometry(.055, .09, 1.48, 10), materials.wind, x, elevation + .82, z);
+      const hub = new THREE.Group();
+      hub.position.set(x, elevation + 1.57, z);
+      addMesh(hub, new THREE.SphereGeometry(.11, 12, 10), materials.wind, 0, 0, 0);
+      for (let blade = 0; blade < 3; blade++) {
+        const rotorBlade = addBox(hub, .075, .82, .06, 0, .43, 0, materials.wind);
+        rotorBlade.rotation.z = blade * Math.PI * 2 / 3;
+      }
+      buildingGroup.add(hub);
+      turbineHubs.push(hub);
+    }
+
+    function buildSolarPlant(x, z, elevation) {
+      for (const dx of [-.26, .26]) {
+        addMesh(buildingGroup, new THREE.CylinderGeometry(.025, .035, .36, 7), materials.metal, x + dx, elevation + .18, z);
+      }
+      const panel = addBox(buildingGroup, .86, .075, .58, x, elevation + .38, z, materials.solar);
+      panel.rotation.x = -.12;
+      for (let line = -1; line <= 1; line++) {
+        const strip = addBox(buildingGroup, .012, .008, .54, x + line * .2, elevation + .423, z, materials.wind);
+        strip.rotation.x = -.12;
+      }
+    }
+
+    function buildHydroPlant(x, z) {
+      addBox(buildingGroup, .82, .42, .62, x, .22, z, materials.hydro);
+      const roof = addMesh(buildingGroup, new THREE.ConeGeometry(.62, .34, 4), materials.roof, x, .61, z);
+      roof.rotation.y = Math.PI / 4;
+      addBox(buildingGroup, .9, .07, .16, x, .055, z + .43, materials.solar);
+      addMesh(buildingGroup, new THREE.CylinderGeometry(.08, .08, .32, 12), materials.metal, x + .24, .24, z - .33);
+    }
+
+    function buildPlants() {
+      clearGroup(buildingGroup);
+      turbineHubs.length = 0;
+      for (const [id, type] of built) {
+        const [c, r] = id.split("-").map(Number);
+        const terrain = tileAt(c, r);
+        const x = (c - (columns - 1) / 2) * 1.48;
+        const z = (r - (rows - 1) / 2) * 1.48;
+        const elevation = terrain === "^" ? .82 : 0;
+        if (type === "wind") buildWindPlant(x, z, elevation);
+        if (type === "solar") buildSolarPlant(x, z, elevation);
+        if (type === "hydro") buildHydroPlant(x, z);
+      }
+    }
+
+    function updateTileHighlights() {
+      for (const tile of tileHitMeshes) {
+        const { c, r, terrain } = tile.userData;
+        const occupied = built.has(cellId(c, r));
+        const available = selectedPlant === "remove"
+          ? occupied
+          : !occupied && plantOutput(selectedPlant, terrain, c, r) > 0;
+        const hovered = hoveredCell && hoveredCell.c === c && hoveredCell.r === r;
+        tile.material.emissive.setHex(hovered ? 0xffdf83 : 0x000000);
+        tile.material.emissiveIntensity = hovered ? .55 : 0;
+        tile.userData.highlight.visible = available || Boolean(hovered);
+        tile.userData.highlight.material.color.setHex(
+          hovered ? 0xffdf83 : selectedPlant === "hydro" ? 0x6beaff : selectedPlant === "solar" ? 0xffe98a : isStrongWind(c, r) ? 0x79e0dc : 0xb8ff8d
+        );
+      }
+    }
+
+    function drawMap() {
+      updateTileHighlights();
+      renderer.render(scene, camera);
+    }
+
+    function hitTest(event) {
+      const bounds = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+      pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(tileHitMeshes, false);
+      return hits.length ? hits[0].object.userData : null;
+    }
+
+    function handleMapClick(event) {
+      if (!started || !resultOverlay.classList.contains("hidden")) return;
+      const cell = hitTest(event);
+      if (!cell) return;
+      const id = cellId(cell.c, cell.r);
+      const existing = built.get(id);
+      if (selectedPlant === "remove") {
+        if (!existing) {
+          setFeedback("철거할 발전소가 놓인 타일을 선택해 주세요.", "error");
+          return;
+        }
+        built.delete(id);
+        renderControls();
+        buildPlants();
+        setFeedback(plantInfo[existing].name + "를 철거하고 비용을 돌려받았습니다.", "");
+        drawMap();
+        return;
+      }
+      if (existing) {
+        setFeedback("이미 발전소가 있어요. 시설 철거를 선택해 다시 계획할 수 있습니다.", "error");
+        return;
+      }
+      const terrain = tileAt(cell.c, cell.r);
+      const output = plantOutput(selectedPlant, terrain, cell.c, cell.r);
+      if (!output) {
+        setFeedback(terrainInfo[terrain].name + "에는 이 발전 시설을 지을 수 없어요. 빛나는 테두리의 타일을 골라 주세요.", "error");
+        return;
+      }
+      const totals = getTotals();
+      const cost = plantInfo[selectedPlant].cost;
+      if (totals.cost + cost > currentStage().budget) {
+        setFeedback("예산이 부족합니다. 다른 시설을 철거하거나 비용을 아껴 보세요.", "error");
+        return;
+      }
+      built.set(id, selectedPlant);
+      renderControls();
+      buildPlants();
+      const bonus = selectedPlant === "wind" && isStrongWind(cell.c, cell.r) ? " (강풍 보너스 +4)" : "";
+      setFeedback(terrainInfo[terrain].name + "에 " + plantInfo[selectedPlant].name + "를 세웠습니다. 전력 +" + output + bonus + ".", "");
+      drawMap();
+    }
+
+    function showResult(icon, title, text, buttonText, action) {
+      document.getElementById("resultIcon").textContent = icon;
+      document.getElementById("resultTitle").textContent = title;
+      document.getElementById("resultText").textContent = text;
+      document.getElementById("resultButton").textContent = buttonText;
+      resultAction = action;
+      resultOverlay.classList.remove("hidden");
+    }
+
+    function submitPlan() {
+      if (!started || !resultOverlay.classList.contains("hidden")) return;
+      const stage = currentStage();
+      const totals = getTotals();
+      const unmet = [];
+      if (totals.power < stage.goal) unmet.push("발전량이 목표보다 " + (stage.goal - totals.power) + " 부족해요.");
+      if (totals.cost > stage.budget) unmet.push("예산을 " + (totals.cost - stage.budget) + " 초과했어요.");
+      for (const request of stage.requests) {
+        if (!requestMet(request, totals)) unmet.push("주민 부탁을 확인해 주세요: " + request.text);
+      }
+      if (unmet.length) {
+        setFeedback(unmet.join(" "), "error");
+        return;
+      }
+      if (stageIndex === stages.length - 1) {
+        showResult("🌍", "바람골의 에너지 전환 완성!", "주민의 부탁과 자연을 살피면서 필요한 전력을 모두 만들었어요. 깨끗한 에너지를 위한 현명한 선택이 마을의 내일을 바꿉니다.", "처음부터 다시 하기", "restart");
+      } else {
+        showResult("🌱", "마을에 불이 켜졌어요!", "필요한 전력을 만들고 주민들의 부탁도 지켰습니다. 다음 마을은 더 많은 전력과 새로운 고민을 기다리고 있어요.", "다음 단계로", "next");
+      }
+    }
+
+    function startStage(index) {
+      stageIndex = index;
+      built = new Map();
+      selectedPlant = "wind";
+      hoveredCell = null;
+      buildTerrain();
+      buildPlants();
+      resizeRenderer();
+      renderControls();
+      drawMap();
+      setFeedback("마을에 필요한 전력과 주민들의 부탁을 함께 확인하세요.", "");
+    }
+
+    document.querySelectorAll(".plant").forEach(button => {
+      button.addEventListener("click", () => {
+        if (!started || !resultOverlay.classList.contains("hidden")) return;
+        selectedPlant = button.dataset.plant;
+        renderControls();
+        drawMap();
+      });
+    });
+
+    canvas.addEventListener("click", handleMapClick);
+    canvas.addEventListener("mousemove", event => {
+      hoveredCell = hitTest(event);
+      canvas.style.cursor = hoveredCell ? "pointer" : "crosshair";
+      drawMap();
+    });
+    canvas.addEventListener("mouseleave", () => {
+      hoveredCell = null;
+      drawMap();
+    });
+    document.getElementById("submitPlan").addEventListener("click", submitPlan);
+    document.getElementById("resultButton").addEventListener("click", () => {
+      resultOverlay.classList.add("hidden");
+      if (resultAction === "next") startStage(stageIndex + 1);
+      if (resultAction === "restart") startStage(0);
+    });
+    window.addEventListener("resize", resizeRenderer);
+    if ("ResizeObserver" in window) new ResizeObserver(resizeRenderer).observe(world);
+
+    startStage(0);
+    function animate(time) {
+      requestAnimationFrame(animate);
+      turbineHubs.forEach((hub, index) => {
+        hub.rotation.z = time * .0012 + index;
+      });
+      windMarkers.forEach((marker, index) => {
+        marker.position.y = 1.18 + Math.sin(time * .002 + index) * .04;
+      });
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    window.setTimeout(() => {
+      started = true;
+      introEl.classList.add("hidden");
+      setFeedback("마을에 필요한 전력과 주민들의 부탁을 함께 확인하세요.", "");
+    }, 2000);
+  </script>
+</body>
+</html>
